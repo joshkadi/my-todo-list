@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List with Array</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 50px;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+    }
+    .todo-container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      width: 350px;
+    }
+    h2 { text-align: center; color: #333; margin-bottom: 20px; }
+    .input-group { display: flex; gap: 8px; }
+    input {
+      flex: 1; padding: 12px; border: 1px solid #ccc;
+      border-radius: 8px; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #28a745; box-shadow: 0 0 5px rgba(40, 167, 69, 0.3); }
+    button {
+      padding: 12px 16px; border: none; background: #28a745;
+      color: white; border-radius: 8px; cursor: pointer; font-weight: bold;
+    }
+    button:hover { background: #218838; transform: scale(1.05); }
+    ul { list-style-type: none; padding: 0; margin-top: 20px; }
+    li {
+      padding: 12px; background: #f9f9f9; margin-bottom: 10px;
+      border-radius: 8px; display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    li.done span { text-decoration: line-through; color: gray; }
+    .delete {
+      background: red; border: none; color: white;
+      padding: 6px 10px; border-radius: 5px; cursor: pointer;
+    }
+    .delete:hover { background: darkred; transform: scale(1.1); }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2> To-Do List</h2>
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Add a new task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+
+    // array to store tasks
+    let tasks = [];
+
+    // render the whole list
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+        li.innerHTML = `
+          <span onclick="toggleDone(${index})" style="${task.done ? 'text-decoration:line-through;color:gray;' : ''}">
+            ${task.text}
+          </span>
+          <button class="delete" onclick="removeTask(${index})">✖</button>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    // add task
+    function addTask() {
+      let taskText = taskInput.value.trim();
+
+      if (taskText === "") {
+        alert("Please enter a task!");
+        return;
+      }
+
+      // check for duplicate
+      if (tasks.some(t => t.text.toLowerCase() === taskText.toLowerCase())) {
+        alert("This task already exists!");
+        taskInput.value = "";
+        return;
+      }
+
+      tasks.push({ text: taskText, done: false }); // add to array
+      renderTasks(); // re-render list
+      taskInput.value = "";
+    }
+
+    // toggle done
+    function toggleDone(index) {
+      tasks[index].done = !tasks[index].done;
+      renderTasks(); 
+    }
+
+    // remove task (uses splice!)
+    function removeTask(index) {
+      tasks.splice(index, 1); // remove from array
+      renderTasks();
+    }
+
+    // add task when pressing Enter
+    taskInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        addTask();
+      }
+    });
+  </script>
+</body>
+</html>
